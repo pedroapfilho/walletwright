@@ -1,8 +1,8 @@
-import "@fontsource-variable/geist/index.css";
-import "@fontsource-variable/geist-mono/index.css";
 import "./globals.css";
 import "./page.css";
 
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
@@ -59,7 +59,8 @@ const metadata: Metadata = {
 
 const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#1c1d21",
+  themeColor: "#14161a",
+  viewportFit: "cover",
 };
 
 const Mark = () => (
@@ -76,7 +77,7 @@ const Mark = () => (
 );
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
-  <html className="antialiased" lang="en">
+  <html className={`${GeistSans.variable} ${GeistMono.variable} antialiased`} lang="en">
     <body>
       <a
         className="border-border bg-background focus-visible:outline-ring fixed top-3 left-3 z-60 -translate-y-16 rounded-md border px-4 py-2 text-sm font-medium focus:translate-y-0 focus-visible:outline-2"
