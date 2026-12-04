@@ -12,11 +12,10 @@
     "clean": "rm -rf .next node_modules"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
     "@repo/social-image": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
     "@web3icons/react": "^4.1.22",
+    "geist": "^1.9.2",
     "hast-util-to-jsx-runtime": "^2.3.6",
     "next": "^16.4.6",
     "react": "^19.3.1",

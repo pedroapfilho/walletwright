@@ -30,7 +30,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
       {/* Scroll-driven reading progress bar, hidden under prefers-reduced-motion via CSS */}
       <div
         aria-hidden="true"
-        className="reading-progress-bar reading-progress-range fixed top-0 left-0 z-50 h-0.5 w-0 bg-(--primary)"
+        className="reading-progress-bar reading-progress-range fixed top-0 left-0 z-50 h-0.5 w-full origin-left scale-x-0 bg-(--primary)"
       />
       <RootProvider search={{ SearchDialog: StaticSearchDialog }}>{children}</RootProvider>
     </body>

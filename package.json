@@ -45,7 +45,7 @@
       "oxlint"
     ],
     "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,md}": [
-      "oxfmt"
+      "oxfmt --no-error-on-unmatched-pattern"
     ]
   },
   "engines": {
