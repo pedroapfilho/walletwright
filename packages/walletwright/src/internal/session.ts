@@ -82,9 +82,8 @@ const bindSession = (
 
 /**
  * Open Chromium with the extension on a throwaway profile, apply `prepareContext`, and run `start`.
- * Build and run both open the wallet here, so neither can load it differently, and both are refused
- * headless for a wallet not verified that way. Anything that fails before `start` returns closes the
- * browser and removes the directory.
+ * Build and run both open here, so neither loads the wallet differently or headless unverified.
+ * A failure before `start` returns closes the browser and removes the directory.
  */
 export const openSession = async <Started>(
   { definition, extension, headless, profile }: SessionOptions,
@@ -121,7 +120,9 @@ export const openSession = async <Started>(
 
     return { session, started: await start(session) };
   } catch (error) {
-    await (session?.close() ?? removeDir(userDataDir)).catch(() => {});
+    await (session?.close() ?? removeDir(userDataDir)).catch(() => {
+      // A failed cleanup must not replace the error that caused it.
+    });
     throw error;
   }
 };
@@ -142,7 +143,7 @@ export const gotoExtensionPage = async (
       page
         .goto(url, { waitUntil: "domcontentloaded" })
         .then(() => true)
-        .catch(() => undefined),
+        .catch(() => false),
     {
       intervalMs: NAVIGATION_INTERVAL_MS,
       message: `${wallet} ${pagePath} never loaded (${url})`,

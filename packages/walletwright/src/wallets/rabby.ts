@@ -38,7 +38,9 @@ const importWallet = async (
   await page
     .context()
     .grantPermissions(["clipboard-read", "clipboard-write"])
-    .catch(() => {});
+    .catch(() => {
+      // A context that refuses the grant may still paste; `lastFilled` below checks that it did.
+    });
 
   const lastFilled = async (): Promise<boolean> => {
     const value = await words

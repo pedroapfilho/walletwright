@@ -19,7 +19,9 @@ const thirdPartyNotice: ApprovalScreen = {
       .locator("p")
       .last()
       .scrollIntoViewIfNeeded()
-      .catch(() => {});
+      .catch(() => {
+        // A notice that did not scroll keeps Accept disabled, and the click below fails by name.
+      });
     await click(notice.getByRole("button", { name: "Accept" }));
   },
   shows: (popup) => isShowing(popup.locator(NOTICE)),

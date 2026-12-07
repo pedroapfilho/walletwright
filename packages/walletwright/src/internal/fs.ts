@@ -1,7 +1,7 @@
 import { rename, stat } from "node:fs/promises";
 
 /** Run `operation`, answering `fallback` instead of throwing when its target does not exist. */
-const unlessMissing = async <T>(operation: () => Promise<T>, fallback: T): Promise<T> => {
+export const unlessMissing = async <T>(operation: () => Promise<T>, fallback: T): Promise<T> => {
   try {
     return await operation();
   } catch (error) {

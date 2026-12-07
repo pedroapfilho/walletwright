@@ -2,6 +2,7 @@ import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 
 import type { OnboardedWallet, WalletDefinition } from "./definition";
+import { unlessMissing } from "./fs";
 import {
   type EngineSetup,
   extensionIndexedDbDir,
@@ -30,13 +31,15 @@ const listStorage = async (profileDir: string, extensionId: string): Promise<str
 
   const files = await Promise.all(
     stores.map(async (dir) => {
-      const names = await readdir(dir).catch(() => []);
+      const names = await unlessMissing(() => readdir(dir), []);
 
       return Promise.all(
         names.map(async (name) => {
-          const size = await stat(path.join(dir, name))
-            .then((file) => file.size)
-            .catch(() => -1);
+          const size = await unlessMissing(async () => {
+            const file = await stat(path.join(dir, name));
+
+            return file.size;
+          }, -1);
 
           return `${dir}/${name}:${size}`;
         }),

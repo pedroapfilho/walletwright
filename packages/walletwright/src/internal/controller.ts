@@ -64,7 +64,9 @@ export const createWallet = ({
         throw new Error(`[walletwright] wallet home page is closed; cannot run ${name}()`);
       }
 
-      await home.bringToFront().catch(() => {});
+      await home.bringToFront().catch(() => {
+        // The action drives `home` whether or not it is in front, and fails by name if it cannot.
+      });
       await fn(ctx, ...args);
       await frontDapp(context);
     });
