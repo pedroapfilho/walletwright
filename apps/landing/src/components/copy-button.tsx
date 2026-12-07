@@ -11,7 +11,6 @@ const RESET_DELAY_MS = 2000;
 
 const ICON_PROPS = {
   "aria-hidden": true,
-  className: "size-4",
   fill: "none",
   stroke: "currentColor",
   strokeLinecap: "round",
@@ -49,22 +48,26 @@ const CopyButton = ({ label, value }: CopyButtonProps) => {
     <>
       <button
         aria-label={label}
-        className="focus-visible:outline-ring relative inline-flex size-7 shrink-0 items-center justify-center rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="group focus-visible:outline-ring relative inline-flex size-7 shrink-0 items-center justify-center rounded-sm transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95"
+        data-copied={copied}
         onClick={() => {
           void handleCopy();
         }}
         type="button"
       >
-        {copied ? (
-          <svg {...ICON_PROPS}>
-            <path d="m5 13 4 4L19 7" />
-          </svg>
-        ) : (
-          <svg {...ICON_PROPS}>
-            <rect height="13" rx="2" ry="2" width="13" x="9" y="9" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-        )}
+        <svg
+          {...ICON_PROPS}
+          className="absolute size-4 scale-50 opacity-0 blur-xs transition duration-200 ease-out group-data-[copied=true]:scale-100 group-data-[copied=true]:opacity-100 group-data-[copied=true]:blur-none"
+        >
+          <path d="m5 13 4 4L19 7" />
+        </svg>
+        <svg
+          {...ICON_PROPS}
+          className="absolute size-4 transition duration-200 ease-out group-data-[copied=true]:scale-50 group-data-[copied=true]:opacity-0 group-data-[copied=true]:blur-xs"
+        >
+          <rect height="13" rx="2" ry="2" width="13" x="9" y="9" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
         <span
           aria-hidden="true"
           className="size-touch-target absolute top-1/2 left-1/2 -translate-1/2 pointer-fine:hidden"

@@ -4,16 +4,16 @@
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 
-/* CSS-only view transitions between docs pages */
-@view-transition {
-  navigation: auto;
-}
-
-/* Scroll-driven reading progress indicator */
 @media (prefers-reduced-motion: no-preference) {
+  /* CSS-only view transitions between docs pages */
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* Scroll-driven reading progress indicator */
   @keyframes reading-progress {
-    from {
-      width: 0%;
+    to {
+      scale: 1 1;
     }
   }
 
@@ -27,6 +27,12 @@
 
 html {
   scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 /*

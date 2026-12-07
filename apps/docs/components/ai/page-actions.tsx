@@ -96,7 +96,14 @@ const MarkdownCopyButton = ({
       )}
     >
       {status === "copied" ? <Check /> : <Copy />}
-      {status === "failed" ? "Copy failed" : (props.children ?? "Copy Markdown")}
+      <span className="group grid" data-failed={status === "failed"}>
+        <span className="col-start-1 row-start-1 group-data-[failed=true]:invisible">
+          {props.children ?? "Copy Markdown"}
+        </span>
+        <span className="col-start-1 row-start-1 group-data-[failed=false]:invisible">
+          Copy failed
+        </span>
+      </span>
     </button>
   );
 };
