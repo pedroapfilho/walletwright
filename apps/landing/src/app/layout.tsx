@@ -80,7 +80,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
   <html className={`${GeistSans.variable} ${GeistMono.variable} antialiased`} lang="en">
     <body>
       <a
-        className="border-border bg-background focus-visible:outline-ring fixed top-3 left-3 z-60 -translate-y-16 rounded-md border px-4 py-2 text-sm font-medium focus:translate-y-0 focus-visible:outline-2"
+        className="border-border bg-background focus-visible:outline-ring fixed top-3 left-3 z-60 -translate-y-16 rounded-md border px-4 py-2 text-sm font-medium focus-visible:translate-y-0 focus-visible:outline-2"
         href="#main-content"
       >
         Skip to content
