@@ -42,12 +42,16 @@ type Intent = "cancel" | "confirm";
 /** MetaMask opens requests inline while its extension page owns focus, so the dapp goes in front. */
 export const frontDapp = async (context: BrowserContext): Promise<void> => {
   const dapp = context.pages().find((page) => /^https?:/v.test(page.url()) && !page.isClosed());
-  await dapp?.bringToFront().catch(() => {});
+  await dapp?.bringToFront().catch(() => {
+    // A dapp that closed since has no window to front, and the approval's own wait reports it.
+  });
 };
 
 /** Move the window on-screen; headless and unsupported CDP targets are ignored. */
 const placeApprovalWindow = async (page: Page): Promise<void> => {
-  await page.setViewportSize(APPROVAL_WINDOW).catch(() => {});
+  await page.setViewportSize(APPROVAL_WINDOW).catch(() => {
+    // A target that cannot be resized is clicked at the size it opened with.
+  });
 
   try {
     const session = await page.context().newCDPSession(page);
@@ -174,7 +178,9 @@ export const createApprovals = ({
           );
 
         for (const candidate of candidates) {
-          await candidate.waitForLoadState("domcontentloaded").catch(() => {});
+          await candidate.waitForLoadState("domcontentloaded").catch(() => {
+            // A window the wallet closed or replaced reads as not awaiting an answer below.
+          });
 
           if (await awaitsAnswer(candidate)) {
             return candidate;

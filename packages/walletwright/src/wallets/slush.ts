@@ -30,8 +30,12 @@ const { click, waitShown } = clicksFor(SLUSH);
 
 const labelled = (page: Page, text: string) => page.getByText(text, { exact: true }).first();
 
-const atHome = async (page: Page): Promise<boolean> =>
-  (await page.evaluate(() => globalThis.location.hash).catch(() => "")) === HOME_ROUTE;
+/** Slush 26.22.5 repeats the route after onboarding (`#/tokens#/tokens#/tokens`), so match its start. */
+const atHome = async (page: Page): Promise<boolean> => {
+  const hash = await page.evaluate(() => globalThis.location.hash).catch(() => "");
+
+  return hash.startsWith(HOME_ROUTE);
+};
 
 /**
  * Slush keeps the imported account on its backend, and on the device only the session that owns it,

@@ -183,8 +183,13 @@ and BTC has no standard, so each Bitcoin wallet injects its own provider.
 ### Slush (SUI), verified
 
 Slush (`src/wallets/slush.ts`) resolves its id via the path (no manifest key). It is a single-page
-app: popup, onboarding, unlock, and approvals all live in `index.html`. Verified against 26.22.0, the
-Web Store build current in November 2026. The parts that took real debugging:
+app: popup, onboarding, unlock, and approvals all live in `index.html`. Verified against 26.22.5, the
+Web Store build current in December 2026. The parts that took real debugging:
+
+- **The home hash can repeat its route.** 26.22.5 lands on `#/tokens#/tokens#/tokens` after
+  "Dive into Slush", so `atHome` matches the start of the hash, not the whole of it. CI caches the
+  downloaded extension keyed on `src/wallets/**`, so a new Web Store build only reaches the runner
+  when a wallet file changes, and breaks that PR rather than main.
 
 - **Its accounts live on Slush's backend.** The wallet's accounts and dapp connections are records
   in Slush's GraphQL API (`api.slush.app`, Relay persisted queries) owned by an anonymous device

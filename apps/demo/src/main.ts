@@ -16,9 +16,8 @@ const stringArraySchema = z.array(stringSchema);
 
 /**
  * Wallets reject with an EIP-1193 error object (`{ code: 4001, message }`), not an `Error`, so
- * `String(error)` renders "[object Object]" for the commonest failure a dapp shows. An `Error` has
- * `.message` too, so reading it first needs no `instanceof` branch. A rejection with no message
- * (`{ code: 4001 }`) shows as its JSON.
+ * `String(error)` renders "[object Object]". An `Error` has `.message` too, so reading it first
+ * needs no `instanceof` branch. A rejection with no message (`{ code: 4001 }`) shows as its JSON.
  */
 const errorTextSchema = z
   .object({ message: z.string() })

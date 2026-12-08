@@ -67,7 +67,9 @@ export const createUnlockScreen = (
     let state = await settleWithin(page, FIRST_SETTLE_TIMEOUT_MS);
 
     for (let attempt = 0; attempt < RELOAD_ATTEMPTS && state === undefined; attempt++) {
-      await page.reload().catch(() => {});
+      await page.reload().catch(() => {
+        // A reload that fails leaves the page unsettled, which the next settle reports.
+      });
       state = await settleWithin(page, RELOAD_SETTLE_TIMEOUT_MS);
     }
 

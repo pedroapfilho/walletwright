@@ -97,6 +97,8 @@ export const downloadAndExtractExtension = async (options: ExtensionDownload): P
       return outDir;
     });
   } finally {
-    await rm(staging, { force: true, recursive: true }).catch(() => {});
+    await rm(staging, { force: true, recursive: true }).catch(() => {
+      // A leftover staging directory must not replace the extraction's result or its error.
+    });
   }
 };
