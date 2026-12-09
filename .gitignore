@@ -36,7 +36,8 @@ playwright/.cache/
 .idea/
 
 # claude code local
-.claude/
+.claude/settings.local.json
+.claude/worktrees/
 
 # impeccable session artifacts (design.json and critique snapshots are tracked)
 .impeccable/review/
