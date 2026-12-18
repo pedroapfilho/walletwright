@@ -1,5 +1,16 @@
 # @walletwright/core
 
+## 0.8.1
+
+### Patch Changes
+
+- d9160a0: Slush onboarding and unlock recognise the wallet home when Slush 26.22.5 repeats the route in the hash (`#/tokens#/tokens#/tokens`). The cache build failed there with "Slush import never reached the wallet home".
+- d9160a0: The cache build's storage snapshot now treats only a missing file or directory as empty. Any other read failure (permissions, I/O) fails the build instead of reading as an unchanged profile.
+- 7f6ffef: Handle a failed extension storage `stat` with `catch` instead of a rejection handler on `then`.
+- a4e6ad1: A second approval or rejection on the same wallet now fails while the first is pending. Closing and disposing a wallet share one cleanup operation. An unexpected browser close aborts cache publication if cleanup has started.
+
+  The Solana mock returns the bytes it signed even when the caller reuses the input buffer.
+
 ## 0.8.0
 
 ### Minor Changes
