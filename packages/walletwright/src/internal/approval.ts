@@ -284,7 +284,7 @@ export const createApprovals = ({
     );
   };
 
-  const answer = async (intent: Intent, { optional = false }: ApprovalOptions = {}) => {
+  const drive = async (intent: Intent, { optional = false }: ApprovalOptions = {}) => {
     await frontDapp(context);
     const appear = optional ? BUDGETS.appearOptional : BUDGETS.appear;
     let popup = await acquire(appear);
@@ -310,6 +310,22 @@ export const createApprovals = ({
           `[walletwright] ${wallet}'s approval window closed before it was answered, and no window replaced it`,
         );
       }
+    }
+  };
+
+  let answering = false;
+
+  const answer = async (intent: Intent, options?: ApprovalOptions) => {
+    if (answering) {
+      throw new Error(`[walletwright] ${wallet} already has an approval in progress`);
+    }
+
+    answering = true;
+
+    try {
+      await drive(intent, options);
+    } finally {
+      answering = false;
     }
   };
 

@@ -97,38 +97,40 @@ const wireSection = (
 ): (() => Connection | undefined) => {
   let connection: Connection | undefined;
 
-  const showAccount = (address: string) => {
-    show(ids.account, address);
-    show(ids.signature, "");
-    element(ids.sign, HTMLButtonElement).disabled = address === "";
+  const connectButton = element(ids.connect, HTMLButtonElement);
+  const signButton = element(ids.sign, HTMLButtonElement);
+
+  const onRequest = (selector: string, run: () => Promise<void>) => {
+    onClick(selector, async () => {
+      connectButton.disabled = true;
+      signButton.disabled = true;
+      show(ids.error, "");
+      show(ids.signature, "");
+
+      try {
+        await run();
+      } catch (error) {
+        show(ids.error, errorTextSchema.parse(error));
+      } finally {
+        connectButton.disabled = false;
+        signButton.disabled = !connection || connection.address === "";
+      }
+    });
   };
 
-  onClick(ids.connect, async () => {
-    show(ids.error, "");
-
-    try {
-      connection = await connect();
-    } catch (error) {
-      connection = undefined;
-      show(ids.error, errorTextSchema.parse(error));
-    }
-
-    showAccount(connection?.address ?? "");
+  onRequest(ids.connect, async () => {
+    connection = undefined;
+    show(ids.account, "");
+    connection = await connect();
+    show(ids.account, connection.address);
   });
 
-  onClick(ids.sign, async () => {
-    show(ids.error, "");
-    show(ids.signature, "");
-
-    try {
-      if (!connection) {
-        throw new Error("connect a wallet before signing");
-      }
-
-      show(ids.signature, await connection.sign());
-    } catch (error) {
-      show(ids.error, errorTextSchema.parse(error));
+  onRequest(ids.sign, async () => {
+    if (!connection) {
+      throw new Error("connect a wallet before signing");
     }
+
+    show(ids.signature, await connection.sign());
   });
 
   return () => connection;

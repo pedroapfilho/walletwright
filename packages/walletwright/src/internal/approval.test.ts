@@ -79,6 +79,27 @@ describe.concurrent("wallet approvals", { timeout: 60_000 }, () => {
     expect(await dapp.answer()).toBe("approved");
   });
 
+  it("keeps overlapping calls from signing the same request twice", async ({ expect }) => {
+    await using launched = await launchStandin();
+    const dapp = await standin.request(launched.context, "steps");
+
+    const [first, second] = await Promise.allSettled([
+      launched.wallet.confirmSignature(),
+      launched.wallet.approve(),
+    ]);
+
+    expect(await dapp.answer()).toBe("approved");
+    expect(first.status).toBe("fulfilled");
+    expect(second).toMatchObject({
+      reason: new Error("[walletwright] Stand-in already has an approval in progress"),
+      status: "rejected",
+    });
+
+    const next = await standin.request(launched.context, "ready");
+    await launched.wallet.reject();
+    expect(await next.answer()).toBe("rejected");
+  });
+
   it("re-authenticates through the unlock flow when the window asks for the password", async ({
     expect,
   }) => {

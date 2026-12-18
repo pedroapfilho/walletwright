@@ -120,6 +120,26 @@ describe.concurrent("build", { timeout: 60_000 }, () => {
     );
   });
 
+  it("never publishes staging after an unexpected browser close starts cleanup", async ({
+    expect,
+  }) => {
+    const setup = await makeSetup();
+
+    const definition = {
+      ...standin.definition,
+      isPersisted: async ({ page }) => {
+        await page.context().close();
+
+        return true;
+      },
+    } satisfies typeof standin.definition;
+
+    await expect(build(definition, setup, { headless: true })).rejects.toThrow(
+      "browser closed before the profile could be saved",
+    );
+    expect(await listCache(setup.cacheDir)).toEqual([".locks", EXTENSION_DIR]);
+  });
+
   it("keeps the previous profile in place until the rebuild publishes", async ({ expect }) => {
     const setup = await makeSetup();
     const profileDir = await build(standin.definition, setup, { headless: true });

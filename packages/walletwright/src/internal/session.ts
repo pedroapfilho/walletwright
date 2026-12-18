@@ -31,22 +31,30 @@ type SessionOptions = {
   profile: ProfilePlacement;
 };
 
-const removeDir = (dir: string): Promise<void> => rm(dir, { force: true, recursive: true });
+const removeDir = (dir: string): Promise<void> =>
+  rm(dir, { force: true, maxRetries: 3, recursive: true });
 
 const bindSession = (
   context: BrowserContext,
   extensionId: string,
   userDataDir: string,
 ): WalletSession => {
+  const closed = Promise.withResolvers<undefined>();
+  let removal: Promise<void> | undefined;
+  const remove = () => (removal ??= removeDir(userDataDir));
+
   const removeOnClose = async (): Promise<void> => {
     try {
-      await removeDir(userDataDir);
+      await remove();
     } catch {
       // Playwright does not await close-event listeners; `close()` owns strict cleanup.
     }
   };
 
-  context.on("close", removeOnClose);
+  context.once("close", () => {
+    closed.resolve(undefined);
+  });
+  context.once("close", removeOnClose);
 
   const close = async (persist?: () => Promise<void>): Promise<void> => {
     context.off("close", removeOnClose);
@@ -54,13 +62,19 @@ const bindSession = (
 
     try {
       await context.close();
+      await closed.promise;
+
+      if (persist && removal) {
+        throw new Error("[walletwright] browser closed before the profile could be saved");
+      }
+
       await persist?.();
     } catch (error) {
       errors.push(error);
     }
 
     try {
-      await removeDir(userDataDir);
+      await remove();
     } catch (error) {
       errors.push(error);
     }

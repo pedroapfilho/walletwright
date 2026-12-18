@@ -26,3 +26,44 @@ test("connect and sign against the mock wallet", async ({ page }) => {
 
   expect(valid).toBe(true);
 });
+
+test("a failed reconnect cannot leave a signature from the previous account", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    let connected = false;
+    Object.assign(window, {
+      ethereum: {
+        request: async ({ method }: { method: string }) => {
+          if (method === "personal_sign") {
+            await new Promise((resolve) => {
+              window.addEventListener("finish-sign", resolve, { once: true });
+            });
+
+            return "signature from A";
+          }
+
+          if (connected) {
+            throw new Error("Reconnect rejected");
+          }
+
+          connected = true;
+
+          return ["A"];
+        },
+      },
+    });
+  });
+
+  await page.locator("#connectButton").click();
+  await expect(page.locator("#accounts")).toHaveText("A");
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>("#connectButton")?.click();
+    document.querySelector<HTMLButtonElement>("#signButton")?.click();
+  });
+  await expect(page.locator("#error")).toHaveText("Reconnect rejected");
+  await page.evaluate(() => window.dispatchEvent(new Event("finish-sign")));
+  await expect(page.locator("#accounts")).toBeEmpty();
+  await expect(page.locator("#signButton")).toBeDisabled();
+  await expect(page.locator("#connectButton")).toBeEnabled();
+  expect(await page.locator("#signature").textContent()).toBe("");
+});
