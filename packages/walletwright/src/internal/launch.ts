@@ -48,7 +48,8 @@ export const launch = async (
     },
   );
 
-  const close = (): Promise<void> => session.close();
+  let closing: Promise<void> | undefined;
+  const close = (): Promise<void> => (closing ??= session.close());
 
   return {
     close,

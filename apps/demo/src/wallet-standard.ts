@@ -12,7 +12,7 @@ type SolanaSignFeature = {
   signMessage: (input: {
     account: StandardAccount;
     message: Uint8Array;
-  }) => Promise<ReadonlyArray<{ signature: Uint8Array }>>;
+  }) => Promise<ReadonlyArray<{ signature: Uint8Array; signedMessage: Uint8Array }>>;
 };
 
 type SuiSignFeature = {
@@ -93,4 +93,4 @@ const signSuiMessage = async (
 
 export { connectStandard, findStandardWallet, signSolanaMessage, signSuiMessage, toHex };
 
-export type { StandardAccount, StandardWallet };
+export type { SolanaSignFeature, StandardAccount, StandardWallet };

@@ -58,12 +58,16 @@ const mountStandardWallet = (
       "solana:signMessage": {
         signMessage: (...inputs: Array<{ message: Uint8Array }>) =>
           Promise.all(
-            inputs.map(async ({ message }) => ({
-              signature: Uint8Array.from(
-                await call({ message: [...message], method: "solana:signMessage" }),
-              ),
-              signedMessage: message,
-            })),
+            inputs.map(async ({ message }) => {
+              const signedMessage = Uint8Array.from(message);
+
+              const signature = await call({
+                message: [...signedMessage],
+                method: "solana:signMessage",
+              });
+
+              return { signature: Uint8Array.from(signature), signedMessage };
+            }),
           ),
         version: "1.0.0",
       },

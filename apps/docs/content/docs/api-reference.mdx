@@ -138,6 +138,9 @@ The request-named methods (`connectToDapp`, `confirmSignature`, `rejectTransacti
 of `approve` and `reject` that read well in a spec and match Synpress's vocabulary. None of them checks
 what kind of request the popup holds.
 
+Await each approval or rejection before starting another on the same wallet. An overlapping call
+rejects immediately so the two calls cannot click the same popup.
+
 ### Capabilities are per-wallet
 
 Beyond connect and sign, a wallet only declares what has actually been driven against the real

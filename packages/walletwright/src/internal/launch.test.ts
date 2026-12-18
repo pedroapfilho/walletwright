@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import fs, { mkdtemp, rm } from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
 import os from "node:os";
 import path from "node:path";
 
-import { afterAll, beforeAll, describe, it } from "vitest";
+import { afterAll, beforeAll, describe, it, vi } from "vitest";
 
 import { build } from "./cache";
 import { runDirectly } from "./controller";
@@ -45,6 +46,36 @@ const reportingProfile = (
     await prepared();
   },
 });
+
+it("waits for an in-flight context close before removing the profile once", async ({ expect }) => {
+  const launched = await launchHeadless(standin.definition);
+  const copy = await userDataDirOf(launched.context);
+  const remove = vi.spyOn(fs, "rm");
+  syncBuiltinESMExports();
+
+  try {
+    const removals = () =>
+      remove.mock.calls.filter(([dir]) => path.basename(String(dir)) === path.basename(copy))
+        .length;
+
+    let beforeClose = -1;
+    launched.context.once("close", () => {
+      beforeClose = removals();
+    });
+
+    await Promise.all([
+      launched.context.close(),
+      launched.close(),
+      launched[Symbol.asyncDispose](),
+    ]);
+    expect(beforeClose).toBe(0);
+    expect(removals()).toBe(1);
+    expect(await pathExists(copy)).toBe(false);
+  } finally {
+    remove.mockRestore();
+    syncBuiltinESMExports();
+  }
+}, 60_000);
 
 describe.concurrent("launch", { timeout: 60_000 }, () => {
   it("refuses a setup that has no cache", async ({ expect }) => {
