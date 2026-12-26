@@ -1,6 +1,7 @@
 ---
 title: 'pnpm fallow:audit passes locally on a pushed branch and fails in CI'
 severity: 'minor'
+issue: 'pedroapfilho/walletwright#214'
 ---
 
 ## Expected Behavior
